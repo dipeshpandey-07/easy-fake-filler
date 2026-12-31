@@ -94,8 +94,14 @@
     <div class="preview"><div id="previewBox" class="previewInner"></div></div>
     <p class="help" id="popupHelp"></p>
     <label class="check" id="capsRow"><input id="keepCapsOff" type="checkbox" /> Stop CapsLock from really turning on capital letters when I use it as the fill key</label>
-    <p class="help">The key only works as the fill button while your cursor is on a web page in the Easy Fake Filler browser. Everywhere else it behaves normally.</p>
+    <p class="help">The key works on web pages in the Easy Fake Filler browser. To use it elsewhere, turn on "Allow on entire laptop" below.</p>
     <p class="help bad" id="hotkeyWarn" hidden>The key listener could not start on this computer, so the key will not work. You can still use the tray (menu bar) icon: "Fill this page with AI now". On a Mac, allow the app under Privacy &amp; Security (Accessibility and Input Monitoring) and restart it.</p>
+
+    <h2>Where it works</h2>
+    <label class="check"><input id="systemWide" type="checkbox" /> Allow on entire laptop</label>
+    <p class="help">Press your key in any app or browser, on any virtual desktop, to fill the empty fields of the window in front. It never fills password boxes, changes text you already typed, ticks check boxes, or presses Enter or buttons. The window title and field labels are sent to your AI company.</p>
+    <p class="help">If you also use CapsLock for typing, choose another key such as F8, so you do not start a fill by accident.</p>
+    <p class="help bad" id="systemWideWarn" hidden>This option works on Windows only for now.</p>
 
     <h2>The browser</h2>
     <label class="check"><input id="openChromeOnStart" type="checkbox" /> Open the browser when this app starts</label>

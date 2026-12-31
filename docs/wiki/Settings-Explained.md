@@ -8,6 +8,7 @@
 | About me | Details for personal questions | Keep secrets out: it is sent to the AI company |
 | Length of long answers | Short (2 to 3 sentences), medium (a paragraph) or detailed | Detailed answers take longer |
 | Key that starts the AI fill | CapsLock, ScrollLock, Insert, F8, F9, F10, F12 (Mac: F8, F9, F10, F12; default F9) | If you type in capitals often, choose another key |
+| Allow on entire laptop | Fill empty fields in any app or browser window (Windows only, off by default) | Use a key other than CapsLock if you type in capitals |
 | Wait after pressing | Seconds before the fill starts | Gives you time to move the mouse away |
 | Pause between fields | Milliseconds between fields | 0 is fastest. 600 shows it filling one field at a time |
 | Popup on the page | **Message box** (says what the AI is doing), **small dot** (changes colour while working, green when done, red **!** on a problem, click it to read the message) or **no popup** | With the dot or no popup, problems appear as a system notification. Settings shows a live preview |

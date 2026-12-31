@@ -10,6 +10,7 @@ const PROVIDERS = require("./src/providers");
 const ai = require("./src/ai");
 const { createStore } = require("./src/store");
 const { Filler } = require("./src/fill");
+const { SystemFiller, SUPPORTED: SYSTEM_WIDE_SUPPORTED } = require("./src/system/fill");
 const { findBrowser, launchBrowser } = require("./src/chrome");
 const { createHotkey, HOTKEYS } = require("./src/hotkey");
 
@@ -24,7 +25,7 @@ if (!app.requestSingleInstanceLock()) {
   process.exit(0);
 }
 
-let store, filler, hotkey, tray, settingsWin;
+let store, filler, systemFiller, hotkey, tray, settingsWin;
 let readyAt = 0;
 
 const settings = () => store.get();
@@ -61,10 +62,13 @@ function showResult(result) {
 }
 
 // Called by the hotkey. Answers true as soon as it knows the key press is ours.
+// The app's own browser comes first; other windows only with "Allow on entire laptop".
 function hotkeyPressed() {
   return new Promise((resolve) => {
+    const onClaimed = () => resolve(true);
     filler
-      .aiFill({ strict: true, onClaimed: () => resolve(true) })
+      .aiFill({ strict: true, onClaimed })
+      .then((result) => (result.handled ? result : systemFiller.aiFill({ onClaimed })))
       .then((result) => { resolve(!!result.handled); showResult(result); })
       .catch((error) => { resolve(false); notify(error.message); });
   });
@@ -80,6 +84,8 @@ async function randomFromMenu() {
 
 /* ---------------- tray ---------------- */
 
+const whereText = (s) => (s.systemWide && SYSTEM_WIDE_SUPPORTED ? "in any app" : "in the browser");
+
 function buildMenu() {
   const s = settings();
   return Menu.buildFromTemplate([
@@ -87,7 +93,7 @@ function buildMenu() {
     { label: "Fill this page with AI now", click: fillFromMenu },
     { label: "Fill this page with random data", click: randomFromMenu },
     { type: "separator" },
-    { label: hotkey && hotkey.available ? "Press " + s.hotkey + " in the browser to fill with AI" : "Hotkey not available on this computer", enabled: false },
+    { label: hotkey && hotkey.available ? "Press " + s.hotkey + " " + whereText(s) + " to fill with AI" : "Hotkey not available on this computer", enabled: false },
     { label: "Settings...", click: openSettings },
     ...(process.platform === "linux"
       ? []
@@ -103,7 +109,7 @@ function buildMenu() {
 function refreshTray() {
   if (!tray) return;
   tray.setContextMenu(buildMenu());
-  tray.setToolTip("Easy Fake Filler - press " + settings().hotkey + " in the browser");
+  tray.setToolTip("Easy Fake Filler - press " + settings().hotkey + " " + whereText(settings()));
 }
 
 function applyAutoStart() {
@@ -143,6 +149,7 @@ ipcMain.handle("settings:load", () => ({
   browserFound: findBrowser(settings().chromePath),
   hotkeyAvailable: hotkey ? hotkey.available : false,
   platform: process.platform,
+  systemWideSupported: SYSTEM_WIDE_SUPPORTED,
 }));
 ipcMain.handle("settings:save", (e, incoming) => { saveSettings(incoming); return { ok: true }; });
 ipcMain.handle("settings:test", async (e, incoming) => {
@@ -177,6 +184,7 @@ app.whenReady().then(async () => {
   store = createStore(app.getPath("userData"), safeStorage);
   ai.setSettingsSource(async () => store.get());
   filler = new Filler({ getSettings: settings, say: notify });
+  systemFiller = new SystemFiller({ getSettings: settings, say: notify });
   hotkey = createHotkey({ getSettings: settings, onPress: hotkeyPressed });
   // macOS only lets an app listen for keys after the person allows it (this shows the system prompt).
   const macAllowed = process.platform !== "darwin" || systemPreferences.isTrustedAccessibilityClient(true);

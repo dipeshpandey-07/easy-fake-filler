@@ -21,6 +21,7 @@ Right-click (or click) the tray icon for: Open browser, Fill this page with AI n
 | About me | Details used for personal questions. Without it, the AI invents fake details. |
 | Length of long answers | Short, medium or detailed. |
 | Key that starts the AI fill | CapsLock, ScrollLock, Insert, F8, F9, F10 or F12 (on a Mac: F8, F9, F10 or F12; default F9). |
+| Allow on entire laptop (Windows) | Also fill the empty fields of any app or browser window in front. Off by default. Skips passwords, filled fields and check boxes; never presses Enter. |
 | Wait after pressing | Seconds to wait before starting. |
 | Pause between fields | Milliseconds between fields (0 = fastest; try 600 to watch it fill like a person). |
 | Popup on the page | **Message box**, **small dot** (changes colour while working, green when done, red ! on a problem; click it to read the message) or **no popup**. With the dot or no popup, problems appear as a system notification. |
@@ -31,7 +32,7 @@ Right-click (or click) the tray icon for: Open browser, Fill this page with AI n
 ## Good to know
 
 - Use the browser the app opens. It is your normal Chrome (Edge, Chromium or Brave) with its own profile, so you log in to your sites once in it. This is required for remote control.
-- The fill key only acts while your cursor is on a web page in that browser. Everywhere else it behaves normally.
+- The fill key only acts on web pages in that browser, unless you turn on **Allow on entire laptop** (Windows). Apps that do not expose their fields to Windows accessibility (many games, some custom-drawn apps) cannot be filled, and neither can apps running as administrator.
 - Read what was filled in before you submit. AI answers can be wrong.
 - Security notes, including the local control port: see [SECURITY.md](../SECURITY.md).
 
@@ -53,6 +54,7 @@ Or let GitHub build it: the [release workflow](../.github/workflows/release.yml)
 
 - `src/fill.js` connects to the browser through its remote-control port and injects the page scripts from the repository root (`common.js`, `ai-filler.js`, `filler.js`, copied by `npm run sync`).
 - `src/ai.js` talks to Gemini / Groq / OpenRouter / custom services; the page never sees your key.
+- `src/system/` fills other apps through Windows UI Automation ("Allow on entire laptop").
 - `src/hotkey.js` listens for the chosen key (uiohook-napi).
 - The popup (message box, dot, none) is drawn by the page script itself: `popup()` in `common.js`.
 - `main.js` is the tray icon and settings window.

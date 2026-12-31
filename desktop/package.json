@@ -1,6 +1,6 @@
 {
   "name": "easy-fake-filler-desktop",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Easy Fake Filler for Windows, macOS and Linux: press a key and AI fills the form in your browser.",
   "main": "main.js",
   "author": "Ankitbhagat2062",
@@ -14,6 +14,7 @@
     "build": "electron-builder",
     "pretest": "npm run sync",
     "test": "node test/pipeline.js",
+    "test:system": "node test/system.js",
     "build:win": "npm run sync && electron-builder --win --x64",
     "build:mac": "npm run sync && electron-builder --mac --x64 --arm64",
     "build:linux": "npm run sync && electron-builder --linux --x64"
@@ -42,7 +43,8 @@
       "package.json"
     ],
     "asarUnpack": [
-      "**/node_modules/uiohook-napi/**"
+      "**/node_modules/uiohook-napi/**",
+      "src/system/uia.ps1"
     ],
     "win": {
       "target": [
