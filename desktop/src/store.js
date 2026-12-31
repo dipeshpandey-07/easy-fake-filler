@@ -16,6 +16,7 @@ const DEFAULTS = {
   longStyle: "detailed",
   hotkey: isMac ? "F9" : "CapsLock", // which key starts the AI fill (CapsLock does not behave on macOS)
   popupStyle: "full",        // progress popup in the page: "full" message box, "dot" colour-changing dot, "none"
+  systemWide: false,         // "Allow on entire laptop": fill in any app, not only the app's browser (Windows)
   keepCapsOff: true,         // stop CapsLock from really turning on caps when it was used as the button
   startDelaySec: 1,          // wait this long after the key press before starting
   fieldDelayMs: 0,           // pause between fields (0 = as fast as possible)

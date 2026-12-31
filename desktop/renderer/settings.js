@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const TEXT = ["provider", "apiKey", "model", "baseUrl", "aboutMe", "longStyle", "hotkey", "popupStyle", "chromePath"];
 const NUMBER = ["startDelaySec", "fieldDelayMs", "debugPort"];
-const CHECK = ["keepCapsOff", "openChromeOnStart", "autoStart"];
+const CHECK = ["systemWide", "keepCapsOff", "openChromeOnStart", "autoStart"];
 let providers = {};
 let previewTimer = null;
 const DOT_COLORS = ["#ef4444", "#3b82f6", "#ec4899", "#f59e0b", "#8b5cf6", "#14b8a6"]; // red, blue, pink, orange, purple, teal
@@ -90,6 +90,8 @@ async function load() {
   $("hotkeyWarn").hidden = data.hotkeyAvailable;
   $("browserFound").textContent = data.browserFound ? "Found: " + data.browserFound : "No Chrome or Edge found yet. Browse to it here.";
   applyPlatform(data.platform);
+  $("systemWide").disabled = !data.systemWideSupported;
+  $("systemWideWarn").hidden = data.systemWideSupported;
   updateProviderUI();
   updateHotkeyUI();
   renderPreview();

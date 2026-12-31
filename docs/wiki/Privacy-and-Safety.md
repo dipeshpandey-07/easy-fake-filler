@@ -4,6 +4,7 @@
 - **Sent to the AI company:** the questions and options on the page, the page title, and your optional "About me" text. Free plans may keep or train on it: keep passwords, ID numbers and secrets out.
 - **Not collected:** no analytics, no tracking, no accounts.
 - **Windows app, local control port:** while its browser is open, other programs on your computer can control that browser through the local port. Close the browser when done, and do not log in to anything sensitive in that profile on a computer you do not trust.
+- **Allow on entire laptop** (Windows, off by default): when you press the fill key, the app reads the labels of empty fields in the window in front and sends them, with the window title, to your AI company. Password boxes and filled fields are not read into the request. Turn it off when working with private material.
 - **Key listener:** the app listens for keyboard events only to detect the fill key; nothing is recorded or sent. The code is short: `desktop/src/hotkey.js`.
 - **Always review** the filled answers before submitting. AI can be wrong, and a hostile page can hide text meant to steer the AI.
 
