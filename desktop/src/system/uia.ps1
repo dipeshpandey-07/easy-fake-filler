@@ -27,7 +27,7 @@ $Walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
 $MaxFields = 40
 
 function Out-Json($value) { [Console]::Out.Write((ConvertTo-Json -InputObject $value -Depth 6 -Compress)) }
-function Clean($text) { return (([string]$text) -replace "\s+", " ").Trim() }
+function Format-Text($text) { return (([string]$text) -replace "\s+", " ").Trim() }
 function Get-Pattern($el, $pattern) {
   $found = $null
   if ($el.TryGetCurrentPattern($pattern, [ref]$found)) { return $found }
@@ -55,8 +55,8 @@ function Get-Elements($root) {
 }
 
 function Get-Label($el) {
-  $name = Clean $el.Current.Name
-  if (-not $name -and $el.Current.LabeledBy) { $name = Clean $el.Current.LabeledBy.Current.Name }
+  $name = Format-Text $el.Current.Name
+  if (-not $name -and $el.Current.LabeledBy) { $name = Format-Text $el.Current.LabeledBy.Current.Name }
   return $name
 }
 
@@ -74,14 +74,14 @@ function Find-Fields($root) {
     try {
       $info = $el.Current
       $type = $info.ControlType
-      if ($type -eq $CT::Text) { $t = Clean $info.Name; if ($t) { $lastText = $t }; continue }
+      if ($type -eq $CT::Text) { $t = Format-Text $info.Name; if ($t) { $lastText = $t }; continue }
       if ($info.IsOffscreen -or -not $info.IsEnabled -or $info.IsPassword) { $lastText = ""; continue }
 
       if ($type -eq $CT::RadioButton) {
         $parent = $Walker.GetParent($el)
         $key = Get-Id $parent
         if (-not $radios.Contains($key)) {
-          $question = Clean $parent.Current.Name
+          $question = Format-Text $parent.Current.Name
           if (-not $question -or $parent.Current.ControlType -eq $CT::Window) { $question = $lastText }
           $radios[$key] = @{ question = $question; elements = New-Object System.Collections.ArrayList }
         }
@@ -93,7 +93,7 @@ function Find-Fields($root) {
       $near = $lastText
       $lastText = ""
       $question = $label
-      if ($near -and $near -ne $label) { $question = Clean ("$near - $label".Trim(" -".ToCharArray())) }
+      if ($near -and $near -ne $label) { $question = Format-Text ("$near - $label".Trim(" -".ToCharArray())) }
       if (-not $question) { continue }
       # Address bars and search boxes are not form questions.
       if ($label -match "(?i)address and search|address bar|^search\b|search or enter") { continue }
@@ -101,18 +101,18 @@ function Find-Fields($root) {
       $value = Get-Pattern $el $ValueP
 
       if ($type -eq $CT::ComboBox) {
-        if ($value -and (Clean $value.Current.Value) -and (Clean $value.Current.Value) -notmatch "(?i)^(-{2,}|select|choose|please|pick)") { continue }
+        if ($value -and (Format-Text $value.Current.Value) -and (Format-Text $value.Current.Value) -notmatch "(?i)^(-{2,}|select|choose|please|pick)") { continue }
         $expand = Get-Pattern $el $ExpandP
         if (-not $expand) { continue }
         $expand.Expand(); Start-Sleep -Milliseconds 150
-        $options = @(Get-ListItems $el | ForEach-Object { Clean $_.Current.Name } | Where-Object { $_ })
+        $options = @(Get-ListItems $el | ForEach-Object { Format-Text $_.Current.Name } | Where-Object { $_ })
         $expand.Collapse()
         if ($options.Count -eq 0) { continue }
         [void]$fields.Add(@{ id = (Get-Id $el); kind = "choice"; question = $question; options = $options; elements = @($el) })
         continue
       }
 
-      if (-not $value -or $value.Current.IsReadOnly -or (Clean $value.Current.Value)) { continue }
+      if (-not $value -or $value.Current.IsReadOnly -or (Format-Text $value.Current.Value)) { continue }
       $kind = "text"
       if ($el.Current.BoundingRectangle.Height -ge 60) { $kind = "long" }
       [void]$fields.Add(@{ id = (Get-Id $el); kind = $kind; question = $question; elements = @($el) })
@@ -124,7 +124,7 @@ function Find-Fields($root) {
     try {
       $chosen = @($group.elements | Where-Object { $p = Get-Pattern $_ $SelectP; $p -and $p.Current.IsSelected })
       if ($chosen.Count -gt 0 -or -not $group.question) { continue }
-      $options = @($group.elements | ForEach-Object { Clean $_.Current.Name })
+      $options = @($group.elements | ForEach-Object { Format-Text $_.Current.Name })
       [void]$fields.Add(@{ id = "radio:$key"; kind = "choice"; question = $group.question; options = $options; elements = @($group.elements) })
     } catch { continue }
   }
@@ -132,7 +132,7 @@ function Find-Fields($root) {
 }
 
 function Find-Option($options, $wanted) {
-  $w = (Clean $wanted).ToLower()
+  $w = (Format-Text $wanted).ToLower()
   if (-not $w) { return -1 }
   for ($i = 0; $i -lt $options.Count; $i++) { if ($options[$i].ToLower() -eq $w) { return $i } }
   for ($i = 0; $i -lt $options.Count; $i++) { if ($options[$i].ToLower().StartsWith($w)) { return $i } }
@@ -160,7 +160,7 @@ function Set-Answer($field, $answer) {
     }
     $expand = Get-Pattern $el $ExpandP
     $expand.Expand(); Start-Sleep -Milliseconds 150
-    $item = @(Get-ListItems $el | Where-Object { (Clean $_.Current.Name) -eq $field.options[$index] })[0]
+    $item = @(Get-ListItems $el | Where-Object { (Format-Text $_.Current.Name) -eq $field.options[$index] })[0]
     $ok = $false
     if ($item) { (Get-Pattern $item $SelectP).Select(); $ok = $true }
     $expand.Collapse()
@@ -198,7 +198,7 @@ try {
       if ($_.options) { $f.options = @($_.options) }
       $f
     })
-    Out-Json @{ ok = $true; window = @{ handle = $handle.ToInt64(); title = (Clean $root.Current.Name) }; fields = $list }
+    Out-Json @{ ok = $true; window = @{ handle = $handle.ToInt64(); title = (Format-Text $root.Current.Name) }; fields = $list }
     exit 0
   }
 
