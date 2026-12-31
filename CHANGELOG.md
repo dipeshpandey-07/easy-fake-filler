@@ -2,6 +2,11 @@
 
 All notable changes to this project are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-30
+
+### Added
+- **Allow on entire laptop** (Windows desktop app, off by default). The fill key also works in other apps and browsers: it fills the empty text boxes, unselected radio groups and empty dropdowns of the window in front. It skips password boxes, filled fields and check boxes, and never presses Enter or a button.
+
 ## [1.0.3] - 2026-12-22
 
 ### Added
